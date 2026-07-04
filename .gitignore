@@ -1,0 +1,31 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Datasets e imágenes (suelen pesar mucho, no van a GitHub)
+data/
+imagenes_a_probar/
+
+# Modelos entrenados y resultados generados
+out/
+*.keras
+*.h5
+*.pt
+*.pth
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
