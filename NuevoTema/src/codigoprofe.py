@@ -8,11 +8,15 @@ from tensorflow.keras.layers import Dense, Flatten, Input
 from tensorflow.keras.callbacks import EarlyStopping
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 
+
+OUT_DIR = "out"
+DATA_DIR = "data"
+
 # ─────────────────────────────────────────────
 # 1. Descargar el dataset
 # ─────────────────────────────────────────────
 
-ruta_csv = os.path.join("data", "jena_climate_2009_2016.csv")
+ruta_csv = os.path.join(DATA_DIR, "jena_climate_2009_2016.csv")
 df = pd.read_csv(ruta_csv)
 
 # ─────────────────────────────────────────────
@@ -44,11 +48,12 @@ y_train, y_test = y[:SPLIT], y[SPLIT:]
 print(f"Entrenamiento: {X_train.shape[0]} | Prueba: {X_test.shape[0]}")
 print(f"Forma de entrada: {X.shape}  → (muestras, {WINDOW} horas, 3 variables)")
 
-# ─────────────────────────────────────────────
-# 3. Construir la RED DENSA
-# ─────────────────────────────────────────────
-# Flatten aplana la ventana (24, 3) → (72,): un vector plano de 72 números.
-# La red los trata como features independientes, SIN orden temporal.
+# # ─────────────────────────────────────────────
+# # 3. Construir la RED DENSA
+# # ─────────────────────────────────────────────
+# # Flatten aplana la ventana (24, 3) → (72,): un vector plano de 72 números.
+# # La red los trata como features independientes, SIN orden temporal.
+
 model = Sequential([
     Input(shape=(WINDOW, 3)),
     Flatten(),
@@ -59,9 +64,10 @@ model = Sequential([
 model.compile(optimizer="adam", loss="mse", metrics=["mae"])
 model.summary()
 
-# ─────────────────────────────────────────────
-# 4. Entrenar
-# ─────────────────────────────────────────────
+# # ─────────────────────────────────────────────
+# # 4. Entrenar
+# # ─────────────────────────────────────────────
+
 hist = model.fit(
     X_train, y_train,
     epochs=20, batch_size=128,
@@ -70,9 +76,10 @@ hist = model.fit(
     verbose=1
 )
 
+# # ─────────────────────────────────────────────
+# # 5. Evaluar (en grados Celsius reales)
 # ─────────────────────────────────────────────
-# 5. Evaluar (en grados Celsius reales)
-# ─────────────────────────────────────────────
+
 pred = model.predict(X_test).flatten()
 
 def a_celsius(v):
@@ -101,7 +108,7 @@ plt.xlabel("Horas")
 plt.ylabel("Temperatura (°C)")
 plt.legend()
 plt.tight_layout()
-plt.savefig("resultado_densa.png", dpi=150)
+plt.savefig(os.path.join(OUT_DIR, "resultado_densa.png"), dpi=150)
 plt.show()
 
 print("MAE guardado. Compáralo con el del CÓDIGO 2 (RNN).")
